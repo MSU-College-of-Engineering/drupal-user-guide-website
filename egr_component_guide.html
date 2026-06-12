@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EGR Drupal Component Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --msu-green: #18453B;
+  --msu-green-dark: #0f2e27;
+  --msu-green-mid: #1d5c4e;
+  --msu-green-light: #e6f0ed;
+  --msu-green-lighter: #f2f8f6;
+  --msu-accent: #00c24e;
+  --msu-accent-light: #e6faf0;
+  --text-primary: #1a1a1a;
+  --text-secondary: #4a5568;
+  --text-tertiary: #718096;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e0;
+  --surface: #ffffff;
+  --surface-secondary: #f8fafc;
+  --surface-tertiary: #f1f5f9;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  --shadow-lg: 0 16px 40px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.06);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --font: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --sidebar-w: 260px;
+  --header-h: 60px;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--text-primary);
+  background: var(--surface-secondary);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── Header ── */
+.site-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: var(--header-h);
+  background: var(--msu-green);
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+}
+.header-logo {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; color: #fff;
+  font-weight: 600; font-size: 16px; white-space: nowrap;
+}
+.header-logo-mark {
+  width: 32px; height: 32px; background: rgba(255,255,255,0.15);
+  border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0;
+}
+.header-divider { width: 1px; height: 24px; background: rgba(255,255,255,0.2); }
+.header-title { color: rgba(255,255,255,0.75); font-size: 14px; font-weight: 400; }
+
+.header-search {
+  margin-left: auto; position: relative; max-width: 320px; width: 100%;
+}
+.header-search input {
+  width: 100%; padding: 8px 14px 8px 36px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 99px; color: #fff; font-size: 14px; font-family: var(--font);
+  outline: none; transition: background 0.15s, border-color 0.15s;
+}
+.header-search input::placeholder { color: rgba(255,255,255,0.55); }
+.header-search input:focus { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4); }
+.header-search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.6); pointer-events: none; }
+
+/* ── Layout ── */
+.layout { display: flex; padding-top: var(--header-h); min-height: 100vh; }
+
+/* ── Sidebar ── */
+.sidebar {
+  width: var(--sidebar-w); flex-shrink: 0;
+  position: fixed; top: var(--header-h); bottom: 0; left: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+  overflow-y: auto; padding: 20px 0 40px;
+  z-index: 100;
+}
+.sidebar-section-label {
+  font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--text-tertiary); padding: 0 20px 8px; margin-top: 20px;
+}
+.sidebar-section-label:first-child { margin-top: 0; }
+.sidebar-filters { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 2px; }
+.filter-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: var(--radius-sm); cursor: pointer;
+  border: none; background: none; font-family: var(--font); font-size: 13px;
+  color: var(--text-secondary); width: 100%; text-align: left; transition: background 0.12s, color 0.12s;
+}
+.filter-btn:hover { background: var(--surface-secondary); color: var(--text-primary); }
+.filter-btn.active { background: var(--msu-green-light); color: var(--msu-green); font-weight: 500; }
+.filter-btn .filter-count {
+  margin-left: auto; font-size: 11px; color: var(--text-tertiary);
+  background: var(--surface-tertiary); padding: 1px 7px; border-radius: 99px;
+}
+.filter-btn.active .filter-count { background: rgba(24,69,59,0.12); color: var(--msu-green); }
+.filter-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.sidebar-nav-list { list-style: none; padding: 0 12px; display: flex; flex-direction: column; gap: 1px; }
+.sidebar-nav-item a {
+  display: block; padding: 6px 10px; border-radius: var(--radius-sm);
+  font-size: 12.5px; color: var(--text-secondary); text-decoration: none;
+  transition: background 0.12s, color 0.12s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sidebar-nav-item a:hover { background: var(--surface-secondary); color: var(--text-primary); }
+.sidebar-nav-item.active a { background: var(--msu-green-light); color: var(--msu-green); font-weight: 500; }
+
+/* ── Main ── */
+.main {
+  margin-left: var(--sidebar-w); flex: 1; padding: 32px 40px 80px;
+  min-width: 0;
+}
+
+/* ── Filter pills (main area) ── */
+.main-filter-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+.pill {
+  padding: 6px 16px; border-radius: 99px; font-size: 13px; cursor: pointer;
+  border: 1px solid var(--border-strong); background: var(--surface);
+  color: var(--text-secondary); font-family: var(--font); transition: all 0.13s;
+  font-weight: 500;
+}
+.pill:hover { border-color: var(--msu-green); color: var(--msu-green); }
+.pill.active { background: var(--msu-green); color: #fff; border-color: var(--msu-green); }
+
+/* ── Section group ── */
+.comp-section { margin-bottom: 40px; }
+.comp-section:last-child { margin-bottom: 0; }
+.section-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 16px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.section-header-label {
+  font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+}
+.section-count {
+  font-size: 11px; color: var(--text-tertiary);
+  background: var(--surface-tertiary); padding: 2px 8px; border-radius: 99px;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── Cards ── */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.comp-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 18px 18px 16px;
+  cursor: pointer; transition: box-shadow 0.15s, border-color 0.15s, transform 0.12s;
+  display: flex; flex-direction: column; gap: 8px;
+  position: relative; overflow: hidden;
+}
+.comp-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--msu-green); opacity: 0; transition: opacity 0.15s;
+}
+.comp-card:hover { box-shadow: var(--shadow-md); border-color: var(--border-strong); transform: translateY(-2px); }
+.comp-card:hover::before { opacity: 1; }
+.comp-card:focus-visible { outline: 2px solid var(--msu-green); outline-offset: 2px; }
+.card-icon-row { display: flex; align-items: center; justify-content: space-between; }
+.card-icon-bg {
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  background: var(--msu-green-lighter); display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.card-icon-bg svg { color: var(--msu-green); }
+.card-arrow { color: var(--border-strong); transition: color 0.15s, transform 0.15s; }
+.comp-card:hover .card-arrow { color: var(--msu-green); transform: translateX(2px); }
+.card-name { font-size: 14px; font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+.card-desc { font-size: 12.5px; color: var(--text-secondary); line-height: 1.55; flex: 1; }
+.card-step-count {
+  font-size: 11px; color: var(--msu-green); font-weight: 500;
+  background: var(--msu-green-light); padding: 3px 9px; border-radius: 99px;
+  align-self: flex-start; margin-top: 2px;
+}
+
+/* ── Empty state ── */
+.empty-state {
+  grid-column: 1 / -1; text-align: center; padding: 48px 24px;
+  color: var(--text-tertiary); font-size: 14px;
+}
+.empty-state svg { display: block; margin: 0 auto 12px; color: var(--border-strong); }
+
+/* ── Detail modal ── */
+.detail-overlay {
+  position: fixed; inset: 0; background: rgba(15,20,30,0.35);
+  z-index: 300; display: none; align-items: flex-start; justify-content: flex-end;
+  padding: 16px;
+  backdrop-filter: blur(2px);
+}
+.detail-overlay.open { display: flex; }
+.detail-panel {
+  background: var(--surface); border-radius: var(--radius-xl);
+  width: 520px; max-width: 100%; max-height: calc(100vh - 32px);
+  overflow-y: auto; box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border); display: flex; flex-direction: column;
+  animation: slideIn 0.2s ease;
+}
+@keyframes slideIn { from { transform: translateX(24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.detail-top {
+  position: sticky; top: 0; background: var(--surface);
+  border-bottom: 1px solid var(--border); z-index: 10;
+  padding: 20px 24px 18px;
+}
+.detail-header { display: flex; align-items: flex-start; gap: 14px; }
+.detail-icon-bg {
+  width: 44px; height: 44px; border-radius: var(--radius-md);
+  background: var(--msu-green-lighter); display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.detail-icon-bg svg { color: var(--msu-green); }
+.detail-meta { flex: 1; min-width: 0; }
+.detail-name { font-size: 17px; font-weight: 600; color: var(--text-primary); margin-bottom: 3px; }
+.detail-cat {
+  display: inline-block; font-size: 11px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: 0.07em; color: var(--msu-green);
+  background: var(--msu-green-light); padding: 2px 9px; border-radius: 99px;
+}
+.close-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--surface); cursor: pointer; display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0; color: var(--text-secondary);
+  transition: background 0.12s, color 0.12s; margin-top: -2px;
+}
+.close-btn:hover { background: var(--surface-secondary); color: var(--text-primary); }
+.detail-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-top: 12px; }
+.detail-body { padding: 20px 24px 28px; flex: 1; }
+.steps-heading {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em;
+  color: var(--text-tertiary); margin-bottom: 14px;
+}
+.steps-list { list-style: none; display: flex; flex-direction: column; gap: 0; }
+.step-item { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--surface-tertiary); }
+.step-item:last-child { border-bottom: none; padding-bottom: 0; }
+.step-num {
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+  background: var(--msu-green-light); color: var(--msu-green);
+  font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+  margin-top: 1px;
+}
+.step-body { flex: 1; min-width: 0; }
+.step-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+.step-text { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+.step-text code {
+  font-family: var(--font-mono); font-size: 12px;
+  background: var(--surface-tertiary); padding: 1px 5px; border-radius: 4px;
+  color: var(--msu-green-dark);
+}
+.step-opt {
+  display: inline-block; font-size: 10px; font-weight: 500; color: var(--text-tertiary);
+  border: 1px solid var(--border-strong); padding: 1px 6px; border-radius: 99px;
+  margin-left: 6px; vertical-align: middle; text-transform: lowercase;
+}
+
+/* ── SVG icons ── */
+svg { display: inline-block; }
+
+/* ── Category dot colors ── */
+.dot-content { background: #3B82F6; }
+.dot-media   { background: #8B5CF6; }
+.dot-layout  { background: #F59E0B; }
+.dot-nav     { background: #10B981; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 20px; }
+  .detail-panel { width: 100%; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  .detail-overlay { align-items: flex-end; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .comp-card, .filter-btn, .pill { transition: none; }
+  .detail-panel { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="header-logo" href="#">
+    <div class="header-logo-mark">EGR</div>
+    Drupal User Guide
+  </a>
+  <div class="header-divider"></div>
+  <span class="header-title">Component Reference</span>
+  <div class="header-search">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Search components…" aria-label="Search components" oninput="filterAll()">
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="Component navigation">
+    <div class="sidebar-section-label">Filter by category</div>
+    <div class="sidebar-filters">
+      <button class="filter-btn active" onclick="setFilter('all',this)" data-filter="all">
+        <span class="filter-dot" style="background:#64748b"></span> All components
+        <span class="filter-count" id="count-all">18</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('content',this)" data-filter="content">
+        <span class="filter-dot dot-content"></span> Content
+        <span class="filter-count" id="count-content"></span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('media',this)" data-filter="media">
+        <span class="filter-dot dot-media"></span> Media
+        <span class="filter-count" id="count-media"></span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('layout',this)" data-filter="layout">
+        <span class="filter-dot dot-layout"></span> Layout
+        <span class="filter-count" id="count-layout"></span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('navigation',this)" data-filter="navigation">
+        <span class="filter-dot dot-nav"></span> Navigation
+        <span class="filter-count" id="count-navigation"></span>
+      </button>
+    </div>
+
+    <div class="sidebar-section-label" style="margin-top:24px;">All components</div>
+    <ul class="sidebar-nav-list" id="sidebarNav" aria-label="Component list"></ul>
+  </aside>
+
+  <main class="main" id="mainContent">
+    <div class="main-filter-pills" role="group" aria-label="Category filters">
+      <button class="pill active" onclick="setFilter('all',this)" data-filter="all">All</button>
+      <button class="pill" onclick="setFilter('content',this)" data-filter="content">Content</button>
+      <button class="pill" onclick="setFilter('media',this)" data-filter="media">Media</button>
+      <button class="pill" onclick="setFilter('layout',this)" data-filter="layout">Layout</button>
+      <button class="pill" onclick="setFilter('navigation',this)" data-filter="navigation">Navigation</button>
+    </div>
+    <div id="mainList" role="main"></div>
+  </main>
+</div>
+
+<!-- Detail panel -->
+<div class="detail-overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailName">
+  <div class="detail-panel" id="detailPanel">
+    <div class="detail-top">
+      <div class="detail-header">
+        <div class="detail-icon-bg" id="dIconBg" aria-hidden="true"></div>
+        <div class="detail-meta">
+          <div class="detail-name" id="detailName"></div>
+          <span class="detail-cat" id="dCat"></span>
+        </div>
+        <button class="close-btn" onclick="closeDetail()" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="detail-desc" id="dDesc"></p>
+    </div>
+    <div class="detail-body">
+      <p class="steps-heading">Step-by-step instructions</p>
+      <ol class="steps-list" id="dSteps" aria-label="Instructions"></ol>
+    </div>
+  </div>
+</div>
+
+<script>
+const icons = {
+  accordion: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="17" width="18" height="4" rx="1"/></svg>`,
+  button: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="3"/><path d="M7 12h10"/></svg>`,
+  cards: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="9" height="13" rx="2"/><rect x="13" y="3" width="9" height="13" rx="2"/></svg>`,
+  cta: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
+  divider: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M3 18h18"/></svg>`,
+  aside: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>`,
+  counter: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>`,
+  heading: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 4v16M18 4v16M6 12h12"/></svg>`,
+  contentblock: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>`,
+  map: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+  logos: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="5" height="4" rx="1"/><rect x="10" y="7" width="5" height="4" rx="1"/><rect x="17" y="7" width="4" height="4" rx="1"/><rect x="3" y="14" width="5" height="4" rx="1"/><rect x="10" y="14" width="5" height="4" rx="1"/></svg>`,
+  banner: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="m3 9 4-4 4 4 4-4 4 4"/></svg>`,
+  video: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
+  view: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  textlink: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+  timeline: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M8 6h8"/><path d="M8 12h8"/><path d="M8 18h8"/></svg>`,
+  profile: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  layout: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>`,
+};
+
+const arrowIcon = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
+
+const catLabels = { content:'Content', media:'Media', layout:'Layout', navigation:'Navigation' };
+const catDots   = { content:'dot-content', media:'dot-media', layout:'dot-layout', navigation:'dot-nav' };
+
+const components = [
+  {
+    id: 'accordion', name: 'EGR Accordion', category: 'content', icon: 'accordion',
+    desc: 'A collapsible section component for FAQs or long content. Supports open/close controls, background colors, and anchored component IDs.',
+    steps: [
+      { title: 'Add the component', text: 'From the page editor, click <b>Add Component → EGR Accordion</b>. A "Create new EGR Accordion" form will appear.', opt: false },
+      { title: 'Set the accordion title', text: 'Enter a short <b>Accordion Title</b> up to 255 characters. This is the label for the whole accordion block (e.g., <i>Frequently Asked Questions</i>).', opt: false },
+      { title: 'Choose a layout style', text: 'Use the <b>Layout Style</b> dropdown. <b>Boxed (Inside Container)</b> = accordion is aligned within the page container. <b>Full Width</b> = accordion stretches edge-to-edge.', opt: false },
+      { title: 'Select a background color', text: 'Enter a hex color code (e.g., <code>#f8f9fa</code>) or a color name. Leave blank for the default white background.', opt: true },
+      { title: 'Choose accordion controls', text: 'Under <b>Show Controls</b>: <b>N/A</b> = no controls shown. <b>Close</b> = accordion loads with all items collapsed. <b>Open</b> = accordion loads with the first item expanded. For FAQs, "Open" is often a good default.', opt: false },
+      { title: 'Add a component ID', text: 'Enter a unique ID if you want to reference this accordion in code or anchors (e.g., <code>faq-accordion</code>). Otherwise, leave blank.', opt: true },
+      { title: 'Add accordion items', text: 'Scroll down to the <b>Accordion Items</b> section. For each item: enter an <b>Accordion Title</b> (e.g., "What programs are available?") and add <b>Accordion Content</b> in the rich text editor — this can include paragraphs, links, lists, and images. Use <b>Add another item</b> at the bottom to create multiple panels.', opt: false },
+      { title: 'Save your accordion', text: 'Once all items are added, click <b>Save</b>. Your accordion will display on the page with collapsible panels.', opt: false },
+    ]
+  },
+  {
+    id: 'button', name: 'EGR Button', category: 'navigation', icon: 'button',
+    desc: 'Styled call-to-action buttons with custom colors, sizes, and alignment. Supports up to 4 buttons per row and multiple URL types.',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR Button</b>. The "Create new EGR Button" form will open.', opt: false },
+      { title: 'Set button size', text: 'Use the <b>Button Size</b> dropdown to choose <b>Small</b>, <b>Medium</b> (default), or <b>Large</b>.', opt: false },
+      { title: 'Choose buttons per row', text: 'Use the <b>Buttons Per Row</b> dropdown to decide how many buttons display side by side (1–4).', opt: false },
+      { title: 'Fill in button details', text: 'For each button slot (Button 1, Button 2, etc.): <b>Button Text</b> — the label (e.g., "Apply Now"). <b>Button URL</b> — type an internal path like <code>/node/add</code>, an external URL like <code>https://example.com</code>, use <code>&lt;front&gt;</code> for the homepage, <code>&lt;nolink&gt;</code> for plain text, or <code>&lt;button&gt;</code> for a keyboard-accessible button. <b>Button Background Color</b> — hex code (e.g., <code>#18453B</code>) or named color. <b>Button Text Color</b> — hex code (e.g., <code>#FFFFFF</code>) or named color.', opt: false },
+      { title: 'Configure button alignment', text: 'Use the <b>Button Alignment</b> dropdown to align buttons to the <b>Left</b>, <b>Center</b>, or <b>Right</b>.', opt: false },
+      { title: 'Select layout style', text: '<b>Boxed</b> = places the button inside a content container. <b>Full Width</b> = stretches the button to the full page width.', opt: false },
+      { title: 'Set background color for the component', text: 'Enter a hex code (e.g., <code>#f8f9fa</code>) or a color name (e.g., <code>lightgray</code>) for the container background. Leave blank for a transparent background.', opt: true },
+      { title: 'Add multiple buttons', text: 'Scroll down to add Button 2, Button 3, and Button 4 if needed. Each button has the same fields: Text, URL, Background Color, and Text Color.', opt: true },
+      { title: 'Save the component', text: 'When all button details are entered, click <b>Save</b>. The buttons will display on the page according to the size, layout, and alignment you selected.', opt: false },
+    ]
+  },
+  {
+    id: 'cards', name: 'EGR Cards', category: 'content', icon: 'cards',
+    desc: 'Image + title + description cards arranged in a customizable column grid. Supports link buttons, image height control, and rich text descriptions.',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR Cards</b>. The "Create new EGR Cards" form will open.', opt: false },
+      { title: 'Choose a layout style', text: 'Use the <b>Layout Style</b> dropdown. Common options: <b>Boxed (Inside Container)</b> or <b>Full Width</b>. Leave as <b>None</b> if no layout wrapper is needed.', opt: false },
+      { title: 'Set background color', text: 'Enter a color name or hex code (e.g., <code>#f8f9fa</code>) for the background of the entire card section. Leave blank for a transparent or white background.', opt: true },
+      { title: 'Select the number of columns', text: 'Use the <b>Columns</b> dropdown to determine how many cards display in each row (e.g., 2, 3, or 4). Choose <b>None</b> to stack cards vertically.', opt: false },
+      { title: 'Set image height', text: 'Use the <b>Image Height</b> dropdown: <b>Fixed (200px)</b> for consistent image height, or <b>Auto</b> to adjust height based on the original image ratio.', opt: true },
+      { title: 'Add card items', text: 'Scroll to the Cards section. For each card: <b>Card Image</b> — click Choose File to upload (PNG, JPG, GIF, or WEBP up to 80 MB). <b>Card Title</b> — required, keep it short and descriptive. <b>Card Description</b> — rich text with formatting, links, and lists. <b>Text Format</b> — Full HTML, Basic HTML, or Plain Text. <b>Link Button Text</b> — the button label (e.g., "Learn More", "View Details"). <b>Card Link</b> — internal path like <code>/node/add</code>, external URL, <code>&lt;front&gt;</code> for homepage, or <code>&lt;nolink&gt;</code> for display-only text.', opt: false },
+      { title: 'Add more cards', text: 'Click <b>Add EGR Card Item</b> at the bottom to add additional cards. Repeat the same fields for each new card.', opt: true },
+      { title: 'Save the component', text: 'After adding all cards, click <b>Save</b>. Cards will appear on your page following the chosen layout and column configuration.', opt: false },
+    ]
+  },
+  {
+    id: 'cta', name: 'EGR CTA Mixed', category: 'content', icon: 'cta',
+    desc: 'Image + text + button call-to-action block. Great for program promotions and event announcements. Supports mobile image position, CTA style, and image layout control.',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR CTA Mixed</b>. The "Create new EGR CTA Mixed" form will appear.', opt: false },
+      { title: 'Enter a title', text: 'Add a short, clear headline for your call-to-action in the <b>Title</b> field (required, e.g., <i>Join Our Upcoming Event</i> or <i>Apply for Scholarships Now</i>).', opt: false },
+      { title: 'Add a description', text: 'Write a brief message that supports your CTA in the <b>Description</b> field (required). You can format text, add links, or insert lists using the editor toolbar.', opt: false },
+      { title: 'Add an image', text: 'Under the Image section, click <b>Choose File</b> to upload an image. Allowed formats: PNG, GIF, JPG, JPEG, WEBP (up to 80 MB). The image will appear beside or above the text depending on layout options.', opt: true },
+      { title: 'Set mobile image position', text: 'Use the <b>Mobile Image Position</b> dropdown to select where the image should focus on mobile screens: <b>Center</b>, <b>Top</b>, or <b>Bottom</b>. "Center" ensures the key part of the image stays visible on smaller devices.', opt: false },
+      { title: 'Add CTA text and CTA link', text: 'In <b>CTA Text</b>, enter the button label (e.g., <i>Learn More</i>, <i>Get Started</i>, <i>Apply Now</i>). In <b>CTA Link</b>, enter the destination — internal path like <code>/node/add</code>, external URL, <code>&lt;front&gt;</code> for homepage, <code>&lt;nolink&gt;</code> for no navigation, or <code>&lt;button&gt;</code> for keyboard-accessible button.', opt: false },
+      { title: 'Choose CTA style', text: 'Use the <b>CTA Style</b> dropdown to select a visual style (e.g., solid, outlined). Leave as <b>None</b> to use the default site styling.', opt: true },
+      { title: 'Set image layout', text: 'Use the <b>Image Layout</b> dropdown to determine how the image and text appear relative to each other. Common layouts include side-by-side or stacked configurations depending on your site theme.', opt: true },
+      { title: 'Set background color', text: 'Enter a hex code (e.g., <code>#f8f9fa</code>) or a color name (e.g., <code>lightgray</code>). Leave blank for a white background.', opt: true },
+      { title: 'Select layout style', text: '<b>Boxed (Inside Container)</b> keeps it within the content width. <b>Full Width</b> stretches it across the entire page width. <b>None</b> applies no container styling.', opt: true },
+      { title: 'Save the component', text: 'Review your inputs, then click <b>Save</b>. The CTA block will display with the image, text, and button arranged according to your chosen layout.', opt: false },
+    ]
+  },
+  {
+    id: 'divider', name: 'EGR Divider', category: 'layout', icon: 'divider',
+    desc: 'A horizontal rule with configurable color, thickness (pixels), line style, and top/bottom margins.',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR Divider</b>. The "Create new EGR Divider" form will open.', opt: false },
+      { title: 'Set divider color', text: 'In the <b>Divider Color</b> field, enter a valid hex color code (e.g., <code>#18453B</code> for dark green, <code>#ff0000</code> for red) or a named color such as <code>black</code> or <code>gray</code>. This determines the color of the horizontal line divider.', opt: false },
+      { title: 'Set divider thickness', text: 'In the <b>Thickness (pixels)</b> field, enter a number: use <code>1</code> for a thin line, <code>3</code> or <code>4</code> for a thicker, more visible divider.', opt: false },
+      { title: 'Choose divider style', text: 'Use the <b>Divider Style</b> dropdown: <b>Solid</b> — standard continuous line. <b>Dashed</b> — line with dashes. <b>Dotted</b> — line with dots.', opt: false },
+      { title: 'Adjust top margin', text: 'In the <b>Top Margin (pixels)</b> field, specify how much space to leave above the divider. Example: <code>20</code> will create a 20-pixel gap before the divider line.', opt: true },
+      { title: 'Adjust bottom margin', text: 'In the <b>Bottom Margin (pixels)</b> field, specify how much space to leave below the divider. Example: <code>20</code> will create a 20-pixel gap after the divider line.', opt: true },
+      { title: 'Select layout style', text: '<b>Boxed</b> — the divider aligns with the content container width. <b>Full Width</b> — the divider stretches across the entire width of the screen. <b>None</b> — no layout container applied.', opt: false },
+      { title: 'Save the component', text: 'After filling in all fields, click <b>Save</b>. The divider line will appear on your page according to the selected color, thickness, and margins.', opt: false },
+    ]
+  },
+  {
+    id: 'aside', name: 'EGR Aside', category: 'layout', icon: 'aside',
+    desc: 'Two-column layout with a wide main area and a narrower aside column. Supports image, column ratio (3:1, 1:1, 1:3), alignment, image style, and separate background/text colors for each column.',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR Aside</b>. The "Create new EGR Aside" form will open.', opt: false },
+      { title: 'Enter the title', text: 'In the <b>Title</b> field, enter an optional heading for the section (e.g., <i>About the Program</i> or <i>Key Takeaways</i>). This title will display above the aside content.', opt: true },
+      { title: 'Add a subtitle', text: 'In the <b>Subtitle</b> field, include supporting text below the title. Use the formatting toolbar to add bold, italics, links, or lists.', opt: true },
+      { title: 'Choose text format for subtitle', text: 'Use the <b>Text Format</b> dropdown (Full HTML, Basic HTML, or Plain Text) depending on the desired formatting options.', opt: false },
+      { title: 'Select title heading size', text: 'Use the <b>Title Heading Size</b> dropdown to determine how large the title should appear. Choose <b>Heading 2</b> for main sections and <b>Heading 3</b> for sub-sections.', opt: false },
+      { title: 'Add main content', text: 'In the <b>Main Content</b> field, enter the primary body text that will appear in the left (wider) column. Use the formatting toolbar to style your content, insert images, or add links.', opt: false },
+      { title: 'Upload an aside image', text: 'Under the <b>Aside Image</b> section, click Choose File to upload. Accepted formats: PNG, GIF, JPG, JPEG. Maximum size: 80 MB. The image will appear in the right-side column.', opt: true },
+      { title: 'Add aside content', text: 'In the <b>Aside Content</b> field, add supporting text or highlights related to the image — quick facts, summaries, or key bullet points.', opt: false },
+      { title: 'Set aside content text format', text: 'Use the <b>Text Format</b> dropdown to select the formatting allowed for the aside (Full HTML, Basic HTML, Plain Text).', opt: false },
+      { title: 'Add a link button', text: 'In the <b>URL</b> field, enter the destination link (internal path like <code>/node/add</code>, external URL, <code>&lt;front&gt;</code>, <code>&lt;nolink&gt;</code>, or <code>&lt;button&gt;</code>). In <b>Link Text</b>, enter the button label (e.g., <i>Read More</i> or <i>View Details</i>).', opt: true },
+      { title: 'Select layout style', text: '<b>Boxed</b> — contained within the main content width. <b>Full Width</b> — stretches across the full width of the page.', opt: false },
+      { title: 'Choose column ratio', text: 'Use the <b>Column Ratio</b> dropdown: <b>3:1 (Main:Aside)</b> — wider main content, smaller aside. <b>1:1</b> — equal widths. <b>1:3 (Main:Aside)</b> — smaller main content, larger aside.', opt: false },
+      { title: 'Set aside alignment', text: 'Use the <b>Aside Alignment</b> dropdown: <b>Top</b> — aligns with the top of the main content. <b>Center</b> — vertically centers the aside content. <b>Bottom</b> — aligns with the bottom.', opt: false },
+      { title: 'Set background colors', text: '<b>Background Color</b>: hex code (e.g., <code>#f8f9fa</code>) or color name for the overall section. <b>Aside Background Color</b>: a different hex code or color name to visually separate the aside column.', opt: true },
+      { title: 'Choose image style', text: 'Use the <b>Image Style</b> dropdown to choose how the aside image displays (e.g., Default, Rounded, or Framed depending on theme options).', opt: true },
+      { title: 'Customize text colors', text: '<b>Main Content Text Color</b>: hex code or named color for the main content area (e.g., <code>#333333</code> or <code>black</code>). <b>Aside Content Text Color</b>: hex code or named color for the aside column (e.g., <code>#666666</code> or <code>gray</code>).', opt: true },
+      { title: 'Save the component', text: 'Review all fields for accuracy, then click <b>Save</b>. The content will appear in two columns on the page according to your selected layout and color scheme.', opt: false },
+    ]
+  },
+  {
+    id: 'counter', name: 'EGR Counter', category: 'content', icon: 'counter',
+    desc: 'Animated statistics counters with icon, prefix, target number, suffix, description, and configurable animation duration. Find Bootstrap icons at icons.getbootstrap.com.',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR Counter</b>. The "Create new EGR Counter" form will open.', opt: false },
+      { title: 'Select layout style', text: '<b>Boxed</b> — keeps the counter aligned inside the main content container. <b>Full Width</b> — stretches the counter section across the entire page width. <b>None</b> — no layout container styling.', opt: false },
+      { title: 'Set background color', text: 'Enter a hex code (e.g., <code>#f8f9fa</code>) or a named color (e.g., <code>lightgray</code>). Leave blank for the default white background.', opt: true },
+      { title: 'Choose number of columns', text: 'Use the <b>Number of Columns</b> dropdown to control how many counter items appear in a single row (e.g., 2, 3, 4). Select <b>None</b> for automatic layout adjustment.', opt: true },
+      { title: 'Add counter items', text: 'Scroll down to the <b>Counter Item</b> section. Each individual counter (e.g., "5000+ Students") is created as an <b>EGR Counter Item</b>.', opt: false },
+      { title: 'Set icon', text: 'In the <b>Icon</b> field, specify a Bootstrap icon class name (e.g., <code>bi-speedometer2</code>, <code>bi-people</code>, <code>bi-trophy</code>). Find icons at <code>https://icons.getbootstrap.com</code>.', opt: true },
+      { title: 'Add prefix', text: 'Use the <b>Prefix</b> field to display a symbol before the number (e.g., <code>$</code>, <code>#</code>, or a text label like "No.").', opt: true },
+      { title: 'Enter target number', text: 'In the <b>The target number</b> field (required), enter the final number the counter should animate to (e.g., <code>5000</code> or <code>120</code>).', opt: false },
+      { title: 'Add suffix', text: 'Use the <b>Suffix</b> field to add a symbol or unit after the number (e.g., <code>+</code>, <code>%</code>, <code>K</code>, or "students"). Example outputs: <i>5000+</i> or <i>85%</i>.', opt: true },
+      { title: 'Add description text', text: 'In the <b>Description text</b> field, add a short label or caption that appears below the number (e.g., <i>Graduates</i>, <i>Projects Completed</i>, or <i>Years of Experience</i>).', opt: false },
+      { title: 'Set animation duration', text: 'Enter the number of seconds it should take for the counter to animate from 0 to the target number. Example: <code>2</code> will animate the number over two seconds.', opt: true },
+      { title: 'Add more counters', text: 'Click <b>Add EGR Counter Items</b> at the bottom to add multiple counters. Repeat steps 6–11 for each new counter.', opt: true },
+      { title: 'Set text color', text: 'In the <b>Text Color</b> field, enter a hex or named color (e.g., <code>#18453B</code>, <code>white</code>, or <code>#333333</code>). This affects both the number and its accompanying text/icon.', opt: true },
+      { title: 'Save the component', text: 'Review all fields for accuracy, then click <b>Save</b>. The counters will appear on your page with animated numbers and styled text based on your configuration.', opt: false },
+    ]
+  },
+  {
+    id: 'heading', name: 'EGR Heading', category: 'content', icon: 'heading',
+    desc: 'Standalone section heading with selectable level (H1–H6), optional green underline accent, layout style, and text alignment.',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR Heading</b>. The "Create new EGR Heading" form will appear.', opt: false },
+      { title: 'Enter the heading text', text: 'In the <b>Heading Text</b> field (required), type the title or section heading you want displayed on the page (e.g., <i>Program Overview</i>, <i>Contact Information</i>, or <i>Upcoming Events</i>).', opt: false },
+      { title: 'Select the heading level', text: 'Use the <b>Heading Level</b> dropdown (required) to set the heading size and hierarchy (H1–H6). H2 is commonly used for main sections. H3 or H4 for subsections. Choose based on your page structure to maintain accessibility and proper SEO hierarchy.', opt: false },
+      { title: 'Toggle green underline', text: 'If you want a visual underline beneath the heading, switch <b>Show Green Underline</b> on. Leave it off for plain text styling.', opt: true },
+      { title: 'Choose layout style', text: '<b>Boxed</b> — keeps the heading within the content container width. <b>Full Width</b> — allows the heading to span across the full page width. <b>None</b> — no container styling is applied.', opt: false },
+      { title: 'Set text alignment', text: '<b>Left</b> — aligns heading text to the left (default). <b>Center</b> — centers the heading text. <b>Right</b> — aligns the heading to the right.', opt: false },
+      { title: 'Save the component', text: 'Review your settings and click <b>Save</b>. The heading will appear on the page with the chosen style, alignment, and heading level.', opt: false },
+    ]
+  },
+  {
+    id: 'contentblock', name: 'EGR Content Block', category: 'content', icon: 'contentblock',
+    desc: 'Flexible rich-text block with optional title, subtitle, up to 3 link buttons, and full control over layout, text alignment, background, and text colors.',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR Content Block</b>. The "Create new EGR Content Block" form will appear.', opt: false },
+      { title: 'Enter the title', text: 'In the <b>Title</b> field, add the main heading for the content block (e.g., <i>About Us</i>, <i>Program Overview</i>, <i>Key Highlights</i>). This field is optional but helps structure your content.', opt: true },
+      { title: 'Select title size', text: 'Use the <b>Title Size</b> dropdown to set the heading level for your title (e.g., H2, H3, H4). Use H2 for primary sections, H3 for subsections.', opt: false },
+      { title: 'Add a subtitle', text: 'In the <b>Subtitle</b> field, enter supporting text that appears below the title. Keep it brief and descriptive.', opt: true },
+      { title: 'Add main content', text: 'In the <b>Content</b> field (required), enter the main body text. You can format text using the toolbar (bold, italic, lists, tables, links, etc.) or insert images directly.', opt: false },
+      { title: 'Choose text format', text: 'Use the <b>Text format</b> dropdown: <b>Full HTML</b> allows maximum flexibility (formatted text, images, links). <b>Basic HTML</b> limits advanced formatting. <b>Plain Text</b> removes all styling.', opt: false },
+      { title: 'Select layout style', text: '<b>Boxed</b> — aligns the content within a container (standard). <b>Full Width</b> — spans across the full page width. <b>Edge to width</b>. <b>None</b>.', opt: false },
+      { title: 'Set text alignment', text: '<b>Left</b> (default), <b>Center</b>, or <b>Right</b>.', opt: false },
+      { title: 'Set background color', text: 'Enter a hex code (e.g., <code>#f8f9fa</code>) or color name (e.g., <code>lightgray</code>). Leave blank for a white or transparent background.', opt: true },
+      { title: 'Set text color', text: 'Enter a hex code (e.g., <code>#212529</code>) or color name (e.g., <code>black</code> or <code>white</code>). Use contrasting colors to ensure readability against your chosen background.', opt: true },
+      { title: 'Add link buttons', text: 'Scroll to the <b>Link Buttons</b> section at the bottom. You can add up to three buttons. Click <b>Add Link Button</b> (or <b>Edit Content Block Link</b> if one already exists). Provide <b>Button Text</b> (label) and <b>URL</b> (destination — internal path, external link, or <code>&lt;front&gt;</code> for the homepage).', opt: true },
+      { title: 'Save the component', text: 'Review your fields and click <b>Save</b>. The content block will appear on your page with your chosen title, body text, and optional link buttons.', opt: false },
+    ]
+  },
+  {
+    id: 'map', name: 'EGR Contact Map', category: 'content', icon: 'map',
+    desc: 'Embeds an interactive map with address, phone, email, hours, and additional info. Supports OpenStreetMap (free) or Google Maps (API key required).',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR Contact Map</b>. The "Create new EGR Contact Map" form will open.', opt: false },
+      { title: 'Enter the title', text: 'In the <b>Title</b> field, add a heading for the contact section (e.g., <i>Our Office Location</i> or <i>Visit Us</i>). This is optional but helps users identify the section.', opt: true },
+      { title: 'Enter the address', text: 'In the <b>Address</b> field (required), type the complete physical address for your location. This field is required since the map pin is generated based on this address. Example: <i>428 Engineering Building, 428 S Shaw Ln, East Lansing, MI 48824</i>.', opt: false },
+      { title: 'Add phone number', text: 'In the <b>Phone</b> field, enter a contact phone number in standard format (e.g., <code>+1 (517) 355-1855</code>).', opt: true },
+      { title: 'Add email', text: 'In the <b>Email</b> field, add a valid contact email address (e.g., <code>info@egr.msu.edu</code>).', opt: true },
+      { title: 'Enter business hours', text: 'In the <b>Hours</b> field, specify your office or business hours. Example: <i>Monday – Friday: 9:00 AM – 5:00 PM / Closed on Weekends</i>. Use the text formatting toolbar to bold or style the content if needed.', opt: false },
+      { title: 'Add additional information', text: 'Use the <b>Additional Information</b> field for extra location details or directions (e.g., parking availability or landmarks nearby).', opt: true },
+      { title: 'Set map height', text: 'In the <b>Map Height</b> field, specify how tall the map should appear in pixels. Default value: <code>400</code> px. Increase to 500 or 600 for a larger display.', opt: false },
+      { title: 'Set map zoom level', text: 'In the <b>Map Zoom Level</b> field, set how close the map should zoom in on your location. Range: <code>1</code> (global view) to <code>20</code> (street-level). Default is <code>15</code>, which shows a detailed view of the surrounding area.', opt: false },
+      { title: 'Choose layout style', text: '<b>Boxed</b> — contained within the page content width. <b>Full Width</b> — stretches across the full width of the page.', opt: false },
+      { title: 'Set contact info position', text: 'Use the <b>Contact Info Position</b> dropdown: <b>Left</b> — contact info appears on the left, map on the right. <b>Right</b> — contact info appears on the right, map on the left.', opt: false },
+      { title: 'Select map provider', text: 'In the <b>Map Provider</b> dropdown: <b>OpenStreetMap (Free)</b> — no API key needed. <b>Google Maps</b> — requires a Google API key.', opt: false },
+      { title: 'Add Google Maps API key', text: 'If using Google Maps, enter your Google Maps API key in the <b>Google Maps API Key</b> field. Leave blank to use the site default or when using OpenStreetMap.', opt: true },
+      { title: 'Save the component', text: 'Review all fields for accuracy and click <b>Save</b>. The contact map will display your address, map view, and contact details according to the chosen layout.', opt: false },
+    ]
+  },
+  {
+    id: 'logos', name: 'EGR Logos', category: 'media', icon: 'logos',
+    desc: 'Logo grid or carousel for partners, sponsors, or affiliated institutions. Supports grayscale filter, hover effects (Scale, Fade), alignment, vertical padding, and gap control.',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR Logos</b>. The "Create new EGR Logos" form will open.', opt: false },
+      { title: 'Enter a title', text: 'In the <b>Title</b> field, add the section heading for your logos block (e.g., <i>Our Partners</i>, <i>Supported By</i>, <i>Affiliated Institutions</i>). This helps label the section on your page.', opt: true },
+      { title: 'Add a subtitle', text: 'In the <b>Subtitle</b> field, enter short descriptive text below the title. You can format it using the toolbar (bold, links, italics, etc.).', opt: true },
+      { title: 'Choose text format for subtitle', text: 'Use the <b>Text Format</b> dropdown (Full HTML, Basic HTML, or Plain Text) to define how the subtitle will render.', opt: false },
+      { title: 'Select title heading size', text: 'Use the <b>Title Heading Size</b> dropdown to set the title heading level (e.g., H2, H3). H2 is standard for main section titles.', opt: false },
+      { title: 'Add logo items', text: 'Scroll to the Logos section. For each logo: <b>Logo Image</b> (required) — click Choose File to upload (PNG, GIF, JPG, JPEG, SVG, WEBP, up to 80 MB). <b>Company Name</b> (optional) — appears as a tooltip when users hover over the logo. <b>Link</b> (optional) — URL to link to when logo is clicked (internal path, external URL, or <code>&lt;front&gt;</code>).', opt: false },
+      { title: 'Add more logos', text: 'Click <b>Add Logo Item</b> to include additional logos. Repeat the above fields for each logo image.', opt: true },
+      { title: 'Set display mode', text: '<b>Grid</b> — displays logos in a multi-column layout. <b>Carousel</b> — scrolls logos horizontally (if available in your site theme).', opt: false },
+      { title: 'Choose grid columns', text: 'Use the <b>Grid Columns</b> dropdown to define how many logos appear per row (e.g., 3, 4, 5). Set to <b>Auto</b> if you want Drupal to determine the layout automatically.', opt: false },
+      { title: 'Select logo size', text: 'Use the <b>Logo Size</b> dropdown to choose a preset size (Small, Medium, or Large). You can manually control size using the height field.', opt: false },
+      { title: 'Adjust logo height', text: 'In the <b>Logo Height</b> field, set a fixed height for all logos in pixels (e.g., <code>100</code>). Leave blank to use the logo original proportions.', opt: true },
+      { title: 'Apply grayscale filter', text: 'Toggle <b>Grayscale Filter</b> to display logos in black and white by default. The logos will return to full color when hovered over.', opt: true },
+      { title: 'Select hover effect', text: 'Use the <b>Hover Effect</b> dropdown: <b>None</b> — no change. <b>Scale</b> — slightly enlarges the logo on hover. <b>Fade</b> — changes logo opacity on hover.', opt: true },
+      { title: 'Select layout style', text: '<b>Boxed</b> — keeps logos within a container aligned with other content. <b>Full Width</b> — extends the section across the page width.', opt: false },
+      { title: 'Set background color', text: 'Enter a hex code (e.g., <code>#f8f9fa</code>) or color name (e.g., <code>lightgray</code>). Leave blank for a transparent or white background.', opt: true },
+      { title: 'Set vertical padding', text: 'Use the <b>Vertical Padding</b> dropdown to control spacing above and below the section (Small, Medium, or Large).', opt: false },
+      { title: 'Set logo alignment', text: 'Use the <b>Logo Alignment</b> dropdown to choose how logos are aligned within their containers: <b>Left</b>, <b>Center</b>, or <b>Right</b>.', opt: false },
+      { title: 'Set gap between logos', text: 'Use the <b>Gap Between Logos</b> dropdown to control spacing between each logo (Small, Medium, or Large).', opt: false },
+      { title: 'Save the component', text: 'Once all logos and settings are added, click <b>Save</b>. The logos will display according to the chosen layout, spacing, and hover effects.', opt: false },
+    ]
+  },
+  {
+    id: 'banner', name: 'EGR Banner', category: 'media', icon: 'banner',
+    desc: 'Full-width image banner with title, subtitle, overlay with opacity control, and configurable text position. Ideal for page heroes. Recommended image width: at least 1600px.',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR Banner</b>. The "Create new EGR Banner" form will open.', opt: false },
+      { title: 'Enter the title', text: 'In the <b>Title</b> field, type the main heading text that will appear over the banner image (e.g., <i>Welcome to the College of Engineering</i>, <i>Innovating for a Better Future</i>). This serves as the primary visual heading on the banner.', opt: false },
+      { title: 'Add a subtitle', text: 'In the <b>Subtitle</b> field, include supporting text that displays below the main title. Keep it short and descriptive.', opt: true },
+      { title: 'Set the title heading size', text: 'Use the <b>Title Heading Size</b> dropdown to select the HTML heading level (H1, H2, H3). H2 is the standard for banners unless this is the page main title (then use H1).', opt: false },
+      { title: 'Upload banner image', text: 'Under <b>Banner Image</b>, click Choose File and upload a background image. Supported file types: PNG, GIF, JPG, JPEG. Recommended dimensions: at least 1600px wide for full-width display. Maximum file size: 80 MB.', opt: false },
+      { title: 'Set mobile image position', text: 'Use the <b>Mobile Image Position</b> dropdown to determine which part of the image remains visible on smaller screens. Options: <b>Top</b>, <b>Center</b> (default, recommended for balanced layout), or <b>Bottom</b>.', opt: false },
+      { title: 'Select layout style', text: '<b>Boxed</b> — fits within a container width (standard). <b>Full Width</b> — spans across the entire screen edge-to-edge.', opt: false },
+      { title: 'Set text position', text: 'Use the <b>Text Position</b> dropdown to define where text appears over the image (e.g., Top Left, Center Center, Bottom Right, etc.). Default: <b>Center Center</b> (text is centered both vertically and horizontally).', opt: false },
+      { title: 'Define minimum height', text: 'Enter a value in <b>Minimum Height</b> to control banner size. Default is <code>400px</code>. Adjust depending on image proportions — use <code>500px</code> for larger hero banners.', opt: false },
+      { title: 'Enable or disable overlay', text: 'Toggle <b>Show Overlay</b> to add a dark transparent layer behind the text for better readability. Recommended: enabled when using bright or detailed images.', opt: true },
+      { title: 'Adjust overlay opacity', text: 'If overlay is enabled, set its opacity between <code>0</code> (transparent) and <code>1</code> (solid black). Example: <code>0.6</code> gives a balanced, semi-transparent overlay.', opt: true },
+      { title: 'Set background color', text: 'Enter a hex code (e.g., <code>#18453B</code>) or color name (e.g., <code>darkgreen</code>) for the overlay background. Use this if you want to reinforce brand color tones or darken the banner area.', opt: true },
+      { title: 'Set text color', text: 'Enter a hex color code (e.g., <code>#FFFFFF</code>) or color name (e.g., <code>white</code>) for the title and subtitle text. Make sure the text color contrasts with your background image or overlay for readability.', opt: true },
+      { title: 'Save the component', text: 'Review your inputs and click <b>Save</b>. The banner will appear on the page with your chosen text, image, and style settings.', opt: false },
+    ]
+  },
+  {
+    id: 'video', name: 'EGR Video', category: 'media', icon: 'video',
+    desc: 'YouTube or Vimeo video embeds in single, grid, or carousel layouts. Supports lazy load, privacy-enhanced mode, autoplay (muted by default for browser compliance), and video border/shadow.',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR Video</b>. The "Create new EGR Video" form will open.', opt: false },
+      { title: 'Enter the title', text: 'In the <b>Title</b> field, enter the main heading for your video section (e.g., <i>Student Spotlights</i>, <i>Research Highlights</i>, or <i>Virtual Tour</i>). This title appears above the videos.', opt: true },
+      { title: 'Add a subtitle', text: 'Use the <b>Subtitle</b> field to include a brief description or context (e.g., <i>Hear from our faculty and students about their experiences</i>).', opt: true },
+      { title: 'Choose title heading size', text: 'From the <b>Title Heading Size</b> dropdown, choose the HTML heading level for the title (e.g., H2, H3). H2 is recommended for most sections.', opt: false },
+      { title: 'Select display mode', text: '<b>Single Video</b> — display one large featured video. <b>Grid</b> — show multiple videos in rows and columns. <b>Carousel</b> — display videos in a sliding carousel (if supported by your site).', opt: false },
+      { title: 'Set grid columns', text: 'If using Grid layout, use the <b>Grid Columns</b> dropdown to choose how many videos display per row (e.g., 3 columns shows three videos side by side). Use fewer columns for larger video thumbnails.', opt: false },
+      { title: 'Select layout style', text: '<b>Boxed</b> — aligns with the main content width. <b>Full Width</b> — spans across the entire screen.', opt: false },
+      { title: 'Add video items', text: 'Scroll to the <b>Videos</b> section. Click <b>Add Video Item</b>. For each video, enter: <b>Video Title</b> (optional label), <b>Video URL</b> (paste a YouTube or Vimeo link, e.g., <code>https://www.youtube.com/watch?v=abcd1234</code>), <b>Thumbnail</b> (optional custom preview image), and <b>Description</b> (optional short caption). Add multiple videos by clicking Add Video Item again.', opt: false },
+      { title: 'Set background and text colors', text: 'Enter hex codes or named colors for the video area background and any titles or captions in the section.', opt: true },
+      { title: 'Toggle video border', text: 'Turn on <b>Show Video Border</b> to add a border around each embedded video. Helps visually separate videos in a grid layout.', opt: true },
+      { title: 'Toggle video shadow', text: 'Enable <b>Show Video Shadow</b> to apply a soft drop shadow around each video. Useful for adding visual depth on white backgrounds.', opt: true },
+      { title: 'Configure autoplay', text: 'Enable <b>Autoplay</b> to automatically start playing videos when the page loads. Note: autoplay videos are muted by default to comply with browser rules.', opt: true },
+      { title: 'Show controls', text: 'Toggle <b>Show Controls</b> to allow users to pause, play, and adjust volume. Recommended to keep enabled for accessibility.', opt: false },
+      { title: 'Enable lazy load', text: 'Turn on <b>Lazy Load</b> so that videos only load when they are visible on screen. This improves page performance and loading speed.', opt: false },
+      { title: 'Enable privacy enhanced mode', text: 'Enable <b>Privacy Enhanced Mode</b> if embedding YouTube videos. This ensures no cookies are set until the user interacts with the video.', opt: true },
+      { title: 'Save the component', text: 'Review all your settings and click <b>Save</b>. The videos will display according to your chosen layout and settings.', opt: false },
+    ]
+  },
+  {
+    id: 'view', name: 'EGR View', category: 'content', icon: 'view',
+    desc: 'Embeds a Drupal View or Block — useful for dynamic content lists, news feeds, and event grids. Requires knowing the view machine name and display ID from the Drupal admin.',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR View</b>. The "Create new EGR View" form will open.', opt: false },
+      { title: 'Select content type', text: '<b>View</b> — embed a Drupal View (for lists, grids, dynamic content, etc.). <b>Block</b> — embed a Drupal Block (for static or reusable components). Most cases will use View.', opt: false },
+      { title: 'Enter a title', text: 'In the <b>Title</b> field, type a heading for the section (e.g., <i>Recent News</i>, <i>Upcoming Events</i>, or <i>Faculty Highlights</i>). Displays above the embedded view or block.', opt: true },
+      { title: 'Enter the view machine name', text: 'In the <b>View</b> field, enter the machine name of the view you want to embed (e.g., <code>content</code>, <code>who_s_new</code>, <code>frontpage</code>). The machine name identifies the specific view created in Drupal. To find it: go to <b>Structure → Views</b> in the Drupal admin panel, locate the desired view, and copy its machine name (shown in gray under the title).', opt: false },
+      { title: 'Enter the display ID', text: 'In the <b>Display</b> field, specify which view display to use. Common options: <code>default</code>, <code>block_1</code>, <code>block_2</code>, <code>page_1</code>. If your view has a block display labeled "News Block", the Display ID might be <code>block_1</code>.', opt: false },
+      { title: 'Enter the block plugin ID', text: 'If you selected Block as the Content Type, specify the block machine name in the <b>Block</b> field (e.g., <code>system_branding_block</code>, <code>search_form_block</code>). Find these under <b>Structure → Block Layout → Place Block</b>.', opt: true },
+      { title: 'Choose a style', text: 'Use the <b>Style</b> dropdown to define the visual style of the embedded content: <b>Default</b> — standard Drupal styling. <b>Custom</b> — may vary depending on your site theme (e.g., card view, list view).', opt: false },
+      { title: 'Select layout style', text: '<b>Boxed</b> — keeps the view inside a centered container. <b>Full Width</b> — stretches the embedded content across the page width.', opt: false },
+      { title: 'Save the component', text: 'Review your entries for accuracy and click <b>Save</b>. The selected view or block will appear on your page, styled according to your chosen layout.', opt: false },
+    ]
+  },
+  {
+    id: 'textlink', name: 'EGR Text Link Card Container', category: 'navigation', icon: 'textlink',
+    desc: 'A container of clickable text link cards — ideal for quick-access navigation, resource hubs, and department links. Admin title is backend-only and not shown on the live page.',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR Text Link Card Container</b>. The "Create new EGR Text Link Card Container" form will open.', opt: false },
+      { title: 'Enter admin title', text: 'In the <b>Admin Title</b> field, add an internal name to identify this component in the Drupal backend. This title is <b>not displayed on the live page</b> — it helps content editors locate or organize components (e.g., <i>Department Quick Links</i>, <i>Program Resources</i>, <i>Footer Navigation</i>).', opt: false },
+      { title: 'Add section title', text: 'In the <b>Title</b> field, add a heading for the group of text link cards that will appear on the page (e.g., <i>Explore Our Programs</i> or <i>Useful Links</i>).', opt: true },
+      { title: 'Select layout style', text: '<b>Boxed</b> — contained within the main content width (standard). <b>Full Width</b> — stretches across the full page.', opt: false },
+      { title: 'Set background color', text: 'Enter a hex code (e.g., <code>#f8f9fa</code>) or a named color (e.g., <code>lightgray</code>). Leave blank for a white background.', opt: true },
+      { title: 'Add text link cards', text: 'Scroll to the <b>Text Link Cards</b> section and click <b>Add EGR Text Link Card</b>. Each card opens with: <b>Admin title</b> (optional, backend-only reference). <b>Title</b> (required) — the clickable link text on the card (e.g., <i>Undergraduate Admissions</i>, <i>Faculty Directory</i>, <i>Apply Now</i>). If a URL is provided, this title becomes the hyperlink. <b>URL</b> — internal path (<code>/node/add</code>, <code>/academics/programs</code>), external link, <code>&lt;front&gt;</code> for homepage, <code>&lt;nolink&gt;</code> for plain text, or <code>&lt;button&gt;</code> for keyboard-accessible link.', opt: false },
+      { title: 'Add more cards', text: 'Click <b>Add EGR Text Link Card</b> again to add up to four cards per row. Each card can have its own title and link.', opt: true },
+      { title: 'Reorder or collapse cards', text: 'You can drag cards to reorder, or click <b>Collapse</b> to simplify the view while editing.', opt: true },
+      { title: 'Save the component', text: 'After adding all cards and reviewing your entries, click <b>Save</b>. The link cards will display in a grid layout under the chosen section title, using your selected background color and layout style.', opt: false },
+    ]
+  },
+  {
+    id: 'timeline', name: 'EGR Timeline', category: 'content', icon: 'timeline',
+    desc: 'Chronological milestone display. Each item has a year and event description. Admin title is backend-only. Supports drag reordering of items.',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR Timeline</b>. The "Create new EGR Timeline" form will open.', opt: false },
+      { title: 'Enter admin title', text: 'In the <b>Admin Title</b> field, enter an internal name to identify this component in the Drupal backend. This is not shown on the live page (e.g., <i>College History Timeline</i> or <i>Department Milestones</i>).', opt: false },
+      { title: 'Add timeline title', text: 'In the <b>Timeline Title</b> field, enter the heading for the entire timeline section, which will appear above your events (e.g., <i>Our Journey</i>, <i>Engineering Milestones</i>, <i>Program Growth Over the Years</i>).', opt: true },
+      { title: 'Add a subtitle', text: 'In the <b>Timeline Subtitle</b> field, provide a short descriptive paragraph about what the timeline represents. You can format the text using the editor toolbar.', opt: true },
+      { title: 'Choose text format', text: 'Use the <b>Text Format</b> dropdown: <b>Full HTML</b> — allows formatted content, images, and links. <b>Plain Text</b> — removes all formatting.', opt: false },
+      { title: 'Add timeline items', text: 'Scroll to the <b>Timeline Items</b> section. Each Timeline Item represents one event or milestone. Click <b>Add Timeline Item</b> to create your first event.', opt: false },
+      { title: 'Enter admin title for item', text: 'Add an internal name for this specific timeline entry, for backend reference only (e.g., <i>College Founded (1950)</i>).', opt: true },
+      { title: 'Enter the year', text: 'In the <b>Year</b> field (required), enter the year of the event (e.g., <code>2024</code>, <code>1980</code>, <code>1956</code>). This value appears beside the event on the timeline.', opt: false },
+      { title: 'Add event description', text: 'In the <b>Event Description</b> field (required), write a brief summary of what occurred that year. You can format text using headings, links, bold, or images for visual emphasis.', opt: false },
+      { title: 'Choose text format for event', text: 'Use the <b>Text Format</b> dropdown to control HTML formatting for the description. Full HTML is recommended.', opt: false },
+      { title: 'Add more events', text: 'Click <b>Add Timeline Item</b> again to include additional years or milestones. Repeat steps 7–10 for each event in chronological order.', opt: true },
+      { title: 'Select layout style', text: '<b>Boxed</b> — keeps the timeline within a standard container width (recommended). <b>Full Width</b> — stretches across the page.', opt: false },
+      { title: 'Set background color', text: 'Enter a color code (e.g., <code>#f8f9fa</code>, <code>#ffffff</code>, <code>#18453B</code>) or color name (e.g., <code>lightgray</code>). This defines the background color behind the timeline.', opt: true },
+      { title: 'Reorder or collapse items', text: 'You can drag timeline items to reorder them or click <b>Collapse</b> to simplify the editor view.', opt: true },
+      { title: 'Save the component', text: 'After reviewing all entries, click <b>Save</b>. The timeline will display all events in sequence, showing years and corresponding descriptions.', opt: false },
+    ]
+  },
+  {
+    id: 'profile', name: 'EGR Profile Card', category: 'content', icon: 'profile',
+    desc: 'Faculty, staff, or team profile cards with photo (400×400px recommended), title, bio, and contact info. Supports vertical/horizontal card styles, circle/square image styles, and icon display.',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR Profile Card</b>. The "Create new EGR Profile Card" form will open.', opt: false },
+      { title: 'Scroll to the Profile Items section', text: 'This is where you add individual profile cards (e.g., faculty members, staff, or team profiles).', opt: false },
+      { title: 'Add a profile item', text: 'Click <b>Add Profile Item</b>. Each card represents one individual.', opt: false },
+      { title: 'Fill out profile details', text: 'Each Profile Item form includes: <b>Name</b> — displayed as the title of the card. <b>Title/Position</b> — their role or job title (e.g., <i>Professor of Mechanical Engineering</i>). <b>Image</b> — upload a headshot (recommended format: square image, PNG or JPG; ideal size: 400×400 pixels). <b>Bio or Description</b> — short description or bio. <b>Contact Info</b> (optional) — email, phone, or address. <b>Link</b> (optional) — add a link to the person detailed profile page if available.', opt: false },
+      { title: 'Set number of columns', text: 'In the <b>Number of Columns</b> dropdown, choose how many profile cards appear per row: <b>Auto</b> (default) — adjusts based on total profiles. <b>2 Columns</b>, <b>3 Columns</b>, or <b>4 Columns</b>.', opt: false },
+      { title: 'Choose image style', text: 'Use the <b>Image Style</b> dropdown: <b>Circle</b> — rounded, circular headshots (recommended for modern layouts). <b>Square</b> — standard square images.', opt: false },
+      { title: 'Choose card style', text: 'In the <b>Card Style</b> dropdown: <b>Vertical</b> — profile image on top, text below (ideal for grid layouts). <b>Horizontal</b> — image beside the text (best for staff directories or lists).', opt: false },
+      { title: 'Select layout style', text: '<b>Boxed</b> — constrained within the page standard content width. <b>Full Width</b> — stretches across the page for a more immersive design.', opt: false },
+      { title: 'Show icons', text: 'Toggle <b>Show Icons</b> to display icons next to contact information (e.g., email, phone, location). Recommended: enabled for clarity and visual enhancement.', opt: true },
+      { title: 'Set background color', text: 'Enter a hex code (e.g., <code>#ffffff</code>, <code>#f8f9fa</code>, <code>#18453B</code>) or a named color (e.g., <code>lightgray</code>). Leave blank for the default white or transparent background.', opt: true },
+      { title: 'Set text color', text: 'Enter a hex code (e.g., <code>#000000</code> for black or <code>#ffffff</code> for white) to define the color of text on the cards. Adjust based on your chosen background color for readability.', opt: true },
+      { title: 'Reorder or collapse cards', text: 'Drag cards to rearrange order or click <b>Collapse</b> to simplify your view while editing.', opt: true },
+      { title: 'Save the component', text: 'Once all details are filled out, click <b>Save</b>. Your profile cards will display in the chosen layout and column configuration.', opt: false },
+    ]
+  },
+  {
+    id: 'layout', name: 'EGR Layout', category: 'layout', icon: 'layout',
+    desc: 'Responsive multi-column grid using Bootstrap CSS classes. Nest other EGR components inside each column (Content Block, Text Link Card, Profile Card, Video, Banner, etc.).',
+    steps: [
+      { title: 'Add the component', text: 'In the page editor, click <b>Add Component → EGR Layout</b>. The "Create new EGR Layout" form will open.', opt: false },
+      { title: 'Configure the title section', text: '<b>Title</b> — optional section heading above the layout. <b>Heading Level</b> — choose the size (e.g., H2 or H3). <b>Title Color</b> — enter a hex color code (e.g., <code>#18453B</code>). <b>Show Separator Line</b> — toggle on to display a horizontal line under the title. If enabled: <b>Separator Color</b> (e.g., <code>#00c24e</code>) and <b>Separator Width</b> (e.g., <code>3px</code>).', opt: true },
+      { title: 'Select layout style', text: '<b>Boxed (Inside Container)</b> — keeps content within page margins. <b>Full Width</b> — extends the layout across the entire screen width.', opt: false },
+      { title: 'Add layout columns', text: 'Scroll to the <b>Layout Columns</b> section and click <b>Add EGR Layout Column</b> to insert your first column. Each column can contain one or more paragraph components: EGR Content Block, EGR Text Link Card, EGR Profile Card, EGR Video, EGR Banner. Click Add EGR Layout Column again to add more columns.', opt: false },
+      { title: 'Set column widths', text: 'In each <b>Column CSS Classes</b> field, define the width using Bootstrap grid classes: <code>col-12</code> → full-width single column. <code>col-6</code> → two equal columns. <code>col-md-4</code> → three equal columns. <code>col-md-3</code> → four equal columns. You can mix classes (e.g., <code>col-12 col-md-6</code>) for responsive layouts.', opt: false },
+      { title: 'Customize column content', text: 'Within each column, click <b>Add EGR Layout</b> under Column Content. Select the paragraph type to insert (e.g., text, video, banner). You can reorder, duplicate, or remove items inside the column as needed.', opt: false },
+      { title: 'Adjust row styling', text: '<b>Row CSS Classes</b> — optionally add alignment or spacing classes: <code>align-items-center</code> (vertically centers column content), <code>justify-content-between</code> (evenly distributes columns), <code>text-center</code> (centers all text). <b>Gutter Size</b> — controls spacing between columns (None, Small, Medium, Large). <b>Vertical Padding</b> — adjusts spacing above and below the layout (Small, Medium, Large). <b>Background Color</b> — add a hex value (e.g., <code>#f8f9fa</code> or <code>#18453B</code>) or Bootstrap class (e.g., <code>bg-primary</code>).', opt: true },
+      { title: 'Save the layout', text: 'After configuring all columns and settings, click <b>Save</b>. Your layout section will appear as a responsive grid that automatically adapts to screen size. You can reopen and edit the layout anytime to add, remove, or reorder content.', opt: false },
+    ]
+  },
+];
+
+let activeFilter = 'all';
+
+function countsByCategory() {
+  const counts = { content:0, media:0, layout:0, navigation:0 };
+  components.forEach(c => counts[c.category]++);
+  return counts;
+}
+
+function updateCounts() {
+  const counts = countsByCategory();
+  document.getElementById('count-all').textContent = components.length;
+  Object.keys(counts).forEach(k => {
+    const el = document.getElementById('count-' + k);
+    if (el) el.textContent = counts[k];
+  });
+}
+
+function buildSidebarNav() {
+  const nav = document.getElementById('sidebarNav');
+  nav.innerHTML = components.map(c =>
+    `<li class="sidebar-nav-item" id="nav-${c.id}">
+      <a href="#" onclick="openDetail('${c.id}');event.preventDefault();">${c.name}</a>
+    </li>`
+  ).join('');
+}
+
+function setFilter(f, clickedEl) {
+  activeFilter = f;
+  document.querySelectorAll('[data-filter]').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll(`[data-filter="${f}"]`).forEach(el => el.classList.add('active'));
+  filterAll();
+}
+
+function filterAll() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const filtered = components.filter(c => {
+    const matchesFilter = activeFilter === 'all' || c.category === activeFilter;
+    const matchesSearch = !q || c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q)
+      || c.steps.some(s => s.title.toLowerCase().includes(q) || s.text.toLowerCase().replace(/<[^>]+>/g,'').includes(q));
+    return matchesFilter && matchesSearch;
+  });
+
+  const list = document.getElementById('mainList');
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="cards-grid"><div class="empty-state">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M8 11h6M11 8v6"/></svg>
+      No components match your search.
+    </div></div>`;
+    return;
+  }
+
+  const catOrder = ['content','media','layout','navigation'];
+  const groups = {};
+  catOrder.forEach(c => groups[c] = []);
+  filtered.forEach(c => groups[c.category].push(c));
+
+  const dotClass = { content:'dot-content', media:'dot-media', layout:'dot-layout', navigation:'dot-nav' };
+
+  let html = '';
+  catOrder.forEach(cat => {
+    if (!groups[cat].length) return;
+    html += `<div class="comp-section">
+      <div class="section-header">
+        <span class="dot ${dotClass[cat]}"></span>
+        <span class="section-header-label">${catLabels[cat]}</span>
+        <span class="section-count">${groups[cat].length}</span>
+      </div>
+      <div class="cards-grid">`;
+    groups[cat].forEach(c => {
+      html += `<div class="comp-card" onclick="openDetail('${c.id}')" tabindex="0" role="button" aria-label="Open ${c.name} guide" onkeydown="if(event.key==='Enter'||event.key===' ')openDetail('${c.id}')">
+        <div class="card-icon-row">
+          <div class="card-icon-bg">${icons[c.icon]}</div>
+          <span class="card-arrow">${arrowIcon}</span>
+        </div>
+        <div class="card-name">${c.name}</div>
+        <div class="card-desc">${c.desc}</div>
+        <div class="card-step-count">${c.steps.length} steps</div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  list.innerHTML = html;
+}
+
+function openDetail(id) {
+  const c = components.find(x => x.id === id);
+  if (!c) return;
+
+  document.getElementById('dIconBg').innerHTML = icons[c.icon];
+  document.getElementById('detailName').textContent = c.name;
+  document.getElementById('dCat').textContent = catLabels[c.category];
+  document.getElementById('dDesc').textContent = c.desc;
+
+  document.getElementById('dSteps').innerHTML = c.steps.map((s, i) =>
+    `<li class="step-item">
+      <div class="step-num" aria-hidden="true">${i+1}</div>
+      <div class="step-body">
+        <div class="step-title">${s.title}${s.opt ? '<span class="step-opt">optional</span>' : ''}</div>
+        <div class="step-text">${s.text}</div>
+      </div>
+    </li>`
+  ).join('');
+
+  document.querySelectorAll('.sidebar-nav-item').forEach(el => el.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + id);
+  if (navEl) navEl.classList.add('active');
+
+  const overlay = document.getElementById('detailOverlay');
+  overlay.style.display = 'flex';
+  requestAnimationFrame(() => overlay.classList.add('open'));
+  document.getElementById('detailPanel').scrollTop = 0;
+}
+
+function closeDetail() {
+  const overlay = document.getElementById('detailOverlay');
+  overlay.classList.remove('open');
+  setTimeout(() => { overlay.style.display = 'none'; }, 200);
+}
+
+document.getElementById('detailOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeDetail();
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeDetail();
+});
+
+updateCounts();
+buildSidebarNav();
+filterAll();
+</script>
+</body>
+</html>
